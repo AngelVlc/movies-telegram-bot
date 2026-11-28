@@ -1,17 +1,18 @@
-FROM node:14.15.0-alpine3.12 AS base
+FROM node:24-alpine AS base
 ENV APP=/app
 WORKDIR $APP
 COPY package.json package-lock.json $APP/
-RUN npm install
+RUN npm ci
 COPY . $APP
 
-FROM node:14.15.0-alpine3.12 AS release
+FROM node:24-alpine AS release
 ENV NODE_ENV=production
 ENV APP=/app
 WORKDIR $APP
 COPY package.json package-lock.json $APP/
-RUN npm install --only=prod
+RUN npm ci --omit=dev
 COPY . $APP
 RUN chmod +x /app/dockerEntryPoint.sh
 
+USER node
 ENTRYPOINT [ "/app/dockerEntryPoint.sh" ]
