@@ -108,4 +108,4 @@ Terraform variables (`terraform/variables.tf`): `project_id`, `container_image`,
 - Keep the `terraform-moviestelegrambot` bucket private: public access prevention and uniform bucket-level access enabled, object versioning on, and CMEK if available. Only the Cloud Build service account should read `terraform.tfvars` and write the state.
 - `bot_token`, `lambda_url` and `webhook_secret` live in `terraform.tfvars` and in Terraform state. Treat all three as secrets; prefer Secret Manager for production if your setup allows it.
 - The Cloud Run service must remain publicly invokable for Telegram, but `/setWebhook` and `/webhook-path` are protected by `WEBHOOK_SECRET`. Rotate that secret if it is ever exposed.
-- The final `curl` call uses `terraform output -raw webhook_secret`; do not echo that value in pipeline logs.
+- The Terraform step writes the secret to `/workspace/webhook_secret.txt` with `terraform output -raw`; the final `curl` step only reads that file. Do not echo either value in pipeline logs.
