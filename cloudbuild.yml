@@ -34,18 +34,26 @@ steps:
   - '-c'
   - | 
       cd terraform
-      terraform plan -var project_id=967760556060 -var container_image=gcr.io/$PROJECT_ID/release:$SHORT_SHA || exit 1
+      terraform plan -input=false -var project_id=$PROJECT_ID -var container_image=gcr.io/$PROJECT_ID/release:$SHORT_SHA || exit 1
 - name: 'hashicorp/terraform:0.13.5'
   entrypoint: 'sh'
   args:
   - '-c'
   - | 
       cd terraform
-      terraform apply -input=false -auto-approve -var project_id=967760556060 -var container_image=gcr.io/$PROJECT_ID/release:$SHORT_SHA || exit 1
+      terraform apply -input=false -auto-approve -var project_id=$PROJECT_ID -var container_image=gcr.io/$PROJECT_ID/release:$SHORT_SHA || exit 1
       terraform output url > /workspace/url.txt
 - name: 'gcr.io/cloud-builders/curl'
   entrypoint: 'bash'
   args:
   - '-c'
-  - | 
-      curl $(cat /workspace/url.txt)/setWebhook?url=$(cat /workspace/url.txt | base64)
+  - |
+      cd /workspace/terraform
+      WEBHOOK_SECRET=$(terraform output -raw webhook_secret)
+      cd /workspace
+      SERVICE_URL=$(cat /workspace/url.txt)
+      ENCODED_URL=$(printf '%s' "$SERVICE_URL" | base64 | tr -d '\n')
+      curl --fail --silent --show-error -G \
+        --data-urlencode "url=$ENCODED_URL" \
+        --data-urlencode "token=$WEBHOOK_SECRET" \
+        "${SERVICE_URL}/setWebhook"

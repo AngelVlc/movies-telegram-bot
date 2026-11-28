@@ -1,4 +1,10 @@
 node_modules
+.git
+.env*
+dev.env
+*.tfvars
 terraform
+terraform.tfstate*
+url.txt
 README.md
 .gitignore

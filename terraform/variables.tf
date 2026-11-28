@@ -13,3 +13,7 @@ variable "bot_token" {
 variable "lambda_url" {
   description = "Lambda url"
 }
+
+variable "webhook_secret" {
+  description = "Shared secret used to protect the webhook endpoints"
+}

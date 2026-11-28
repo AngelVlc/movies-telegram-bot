@@ -18,6 +18,10 @@ resource "google_cloud_run_service" "movies-telegram-bot" {
           name = "LAMBDA_URL"
           value = var.lambda_url
         }
+        env {
+          name = "WEBHOOK_SECRET"
+          value = var.webhook_secret
+        }
       }
     }
   }
