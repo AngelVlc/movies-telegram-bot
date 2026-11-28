@@ -6,3 +6,8 @@ output "webhook_secret" {
   value     = var.webhook_secret
   sensitive = true
 }
+
+output "bot_token" {
+  value     = var.bot_token
+  sensitive = true
+}

@@ -34,7 +34,6 @@ describe("index handlers", () => {
   beforeEach(() => {
     bot = {
       telegram: {
-        setWebhook: jasmine.createSpy("setWebhook").and.returnValue(Promise.resolve(true)),
         sendMessage: jasmine.createSpy("sendMessage"),
       },
     };
@@ -52,71 +51,6 @@ describe("index handlers", () => {
     handlers.rootHandler({}, res);
 
     expect(res.send).toHaveBeenCalledWith("OK");
-  });
-
-  it("should set telegram webhook with the secret from base64 query", async () => {
-    const req = {
-      query: {
-        url: Buffer.from("https://movies.example.com").toString("base64"),
-        token: webhookSecret,
-      },
-    };
-    const res = createResponse();
-
-    handlers.setWebhookHandler(req, res);
-    await Promise.resolve();
-
-    expect(bot.telegram.setWebhook).toHaveBeenCalledWith(
-      "https://movies.example.com/webhook-path",
-      { secret_token: webhookSecret }
-    );
-    expect(res.send).toHaveBeenCalledWith("Webhook set");
-  });
-
-  it("should reject setWebhook without a valid token", () => {
-    const req = {
-      query: {
-        url: Buffer.from("https://movies.example.com").toString("base64"),
-        token: "wrong",
-      },
-    };
-    const res = createResponse();
-
-    handlers.setWebhookHandler(req, res);
-
-    expect(bot.telegram.setWebhook).not.toHaveBeenCalled();
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.statusSend).toHaveBeenCalledWith("Unauthorized");
-  });
-
-  it("should reject a non-https service url", () => {
-    const req = {
-      query: {
-        url: Buffer.from("http://movies.example.com").toString("base64"),
-        token: webhookSecret,
-      },
-    };
-    const res = createResponse();
-
-    handlers.setWebhookHandler(req, res);
-
-    expect(bot.telegram.setWebhook).not.toHaveBeenCalled();
-    expect(res.status).toHaveBeenCalledWith(400);
-  });
-
-  it("should reject a service url with credentials or query params", () => {
-    const req = {
-      query: {
-        url: Buffer.from("https://user:pass@movies.example.com?a=b").toString("base64"),
-        token: webhookSecret,
-      },
-    };
-    const res = createResponse();
-
-    handlers.setWebhookHandler(req, res);
-
-    expect(bot.telegram.setWebhook).not.toHaveBeenCalled();
-    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("should ask for title when command is /search", async () => {

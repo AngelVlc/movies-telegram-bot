@@ -18,30 +18,6 @@ const matchesSecret = (candidate, secret) => {
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 };
 
-const decodeServiceUrl = (encodedUrl) => {
-  if (typeof encodedUrl !== "string") {
-    return null;
-  }
-
-  try {
-    const url = new URL(Buffer.from(encodedUrl, "base64").toString().trim());
-
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    ) {
-      return null;
-    }
-
-    return url.toString().replace(/\/$/, "");
-  } catch (_) {
-    return null;
-  }
-};
-
 const COMMAND_TTL_MS = 10 * 60 * 1000;
 
 const createHandlers = (bot, searcher, webhookSecret) => {
@@ -72,30 +48,6 @@ const createHandlers = (bot, searcher, webhookSecret) => {
 
   const rootHandler = (_req, res) => {
     res.send("OK");
-  };
-
-  const setWebhookHandler = (req, res) => {
-    if (!matchesSecret(req.query.token, webhookSecret)) {
-      return res.status(401).send("Unauthorized");
-    }
-
-    const url = decodeServiceUrl(req.query.url);
-
-    if (!url) {
-      return res.status(400).send("Invalid URL");
-    }
-
-    const webhookUrl = `${url}${webhookPath}`;
-    bot.telegram
-      .setWebhook(webhookUrl, { secret_token: webhookSecret })
-      .then((result) => {
-        console.log("Webhook set result: ", result);
-        res.send("Webhook set");
-      })
-      .catch((err) => {
-        console.error("Error setting webhook in telegram", err);
-        res.status(502).send("Error setting webhook");
-      });
   };
 
   const errorHandler = (err, _req, res, _next) => {
@@ -165,7 +117,6 @@ const createHandlers = (bot, searcher, webhookSecret) => {
 
   return {
     rootHandler,
-    setWebhookHandler,
     errorHandler,
     webhookHandler,
   };
@@ -178,7 +129,6 @@ const createApp = ({ bot, searcher, webhookSecret }) => {
   expressApp.use(bodyParser.json());
 
   expressApp.get("/", handlers.rootHandler);
-  expressApp.get("/setWebhook", handlers.setWebhookHandler);
   expressApp.post(webhookPath, handlers.webhookHandler);
   expressApp.use(handlers.errorHandler);
 
