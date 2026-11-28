@@ -21,30 +21,30 @@ steps:
   args: ['push','gcr.io/$PROJECT_ID/release:$SHORT_SHA']
 - name: 'gcr.io/cloud-builders/docker'
   args: ['push','gcr.io/$PROJECT_ID/release:latest']
-- name: 'hashicorp/terraform:0.13.5'
+- name: 'hashicorp/terraform:1.5.7'
   entrypoint: 'sh'
   args:
   - '-c'
   - |
       cd terraform
       terraform init || exit 1
-- name: 'hashicorp/terraform:0.13.5'
+- name: 'hashicorp/terraform:1.5.7'
   entrypoint: 'sh'
   args:
   - '-c'
   - | 
       cd terraform
       terraform plan -input=false -var project_id=$PROJECT_ID -var container_image=gcr.io/$PROJECT_ID/release:$SHORT_SHA || exit 1
-- name: 'hashicorp/terraform:0.13.5'
+- name: 'hashicorp/terraform:1.5.7'
   entrypoint: 'sh'
   args:
   - '-c'
   - | 
       cd terraform
       terraform apply -input=false -auto-approve -var project_id=$PROJECT_ID -var container_image=gcr.io/$PROJECT_ID/release:$SHORT_SHA || exit 1
-      terraform output url > /workspace/url.txt
-      terraform output -raw webhook_secret > /workspace/webhook_secret.txt
-      terraform output -raw bot_token > /workspace/bot_token.txt
+      terraform output url > /workspace/url.txt || exit 1
+      terraform output -raw webhook_secret > /workspace/webhook_secret.txt || exit 1
+      terraform output -raw bot_token > /workspace/bot_token.txt || exit 1
       chmod 600 /workspace/webhook_secret.txt /workspace/bot_token.txt
 - name: 'gcr.io/cloud-builders/curl'
   entrypoint: 'bash'

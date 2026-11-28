@@ -20,7 +20,7 @@ A Telegram bot that searches for movies and returns results from an external HTT
 
 - Node.js 24 LTS and npm
 - Docker (to run tests and container builds)
-- Google Cloud SDK and Terraform 0.13.5 (for deployment)
+- Google Cloud SDK and Terraform 1.5.7 (for deployment; `output -raw` requires 0.14+)
 
 ## Local setup
 
