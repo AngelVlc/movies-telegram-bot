@@ -52,8 +52,8 @@ steps:
       WEBHOOK_SECRET=$(terraform output -raw webhook_secret)
       cd /workspace
       SERVICE_URL=$(cat /workspace/url.txt)
-      ENCODED_URL=$(printf '%s' "$SERVICE_URL" | base64 | tr -d '\n')
+      ENCODED_URL=$(printf '%s' "$$SERVICE_URL" | base64 | tr -d '\n')
       curl --fail --silent --show-error -G \
-        --data-urlencode "url=$ENCODED_URL" \
-        --data-urlencode "token=$WEBHOOK_SECRET" \
-        "${SERVICE_URL}/setWebhook"
+        --data-urlencode "url=$$ENCODED_URL" \
+        --data-urlencode "token=$$WEBHOOK_SECRET" \
+        "$${SERVICE_URL}/setWebhook"
