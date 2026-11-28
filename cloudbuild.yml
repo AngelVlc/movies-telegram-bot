@@ -42,7 +42,7 @@ steps:
   - | 
       cd terraform
       terraform apply -input=false -auto-approve -var project_id=$PROJECT_ID -var container_image=gcr.io/$PROJECT_ID/release:$SHORT_SHA || exit 1
-      terraform output url > /workspace/url.txt || exit 1
+      terraform output -raw url > /workspace/url.txt || exit 1
       terraform output -raw webhook_secret > /workspace/webhook_secret.txt || exit 1
       terraform output -raw bot_token > /workspace/bot_token.txt || exit 1
       chmod 600 /workspace/webhook_secret.txt /workspace/bot_token.txt
@@ -57,6 +57,10 @@ steps:
       BOT_TOKEN=$(cat /workspace/bot_token.txt)
       WEBHOOK_SECRET=$(cat /workspace/webhook_secret.txt)
       SERVICE_URL=$(cat /workspace/url.txt)
+      case "$$SERVICE_URL" in
+        https://*) ;;
+        *) echo "ERROR: SERVICE_URL must be an https URL"; exit 1 ;;
+      esac
       curl --fail --silent --show-error --include -G \
         --data-urlencode "url=$${SERVICE_URL}/webhook-path" \
         --data-urlencode "secret_token=$$WEBHOOK_SECRET" \
