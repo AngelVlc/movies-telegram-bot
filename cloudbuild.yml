@@ -51,10 +51,13 @@ steps:
   args:
   - '-c'
   - |
+      test -s /workspace/bot_token.txt || { echo "ERROR: bot_token.txt is empty"; exit 1; }
+      test -s /workspace/webhook_secret.txt || { echo "ERROR: webhook_secret.txt is empty"; exit 1; }
+      grep -Eq '^[0-9]+:[A-Za-z0-9_-]+$$' /workspace/bot_token.txt || { echo "ERROR: BOT_TOKEN has an invalid format"; exit 1; }
       BOT_TOKEN=$(cat /workspace/bot_token.txt)
       WEBHOOK_SECRET=$(cat /workspace/webhook_secret.txt)
       SERVICE_URL=$(cat /workspace/url.txt)
-      curl --fail --silent --show-error -G \
+      curl --fail --silent --show-error --include -G \
         --data-urlencode "url=$${SERVICE_URL}/webhook-path" \
         --data-urlencode "secret_token=$$WEBHOOK_SECRET" \
         "https://api.telegram.org/bot$$BOT_TOKEN/setWebhook"
